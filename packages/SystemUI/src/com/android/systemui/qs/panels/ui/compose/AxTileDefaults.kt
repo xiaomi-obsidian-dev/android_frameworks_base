@@ -94,7 +94,7 @@ internal fun rememberAxQsTileIconShape(): Shape {
     var shapeKey by
         remember {
             mutableStateOf(
-                QSTileIconShapes.sanitizeKey(
+                QSTileIconShapes.sanitizeContainerKey(
                     Settings.System.getString(
                         context.contentResolver,
                         QSTileIconShapes.SETTING_KEY,
@@ -108,7 +108,7 @@ internal fun rememberAxQsTileIconShape(): Shape {
             object : ContentObserver(Handler(Looper.getMainLooper())) {
                 override fun onChange(selfChange: Boolean) {
                     shapeKey =
-                        QSTileIconShapes.sanitizeKey(
+                        QSTileIconShapes.sanitizeContainerKey(
                             Settings.System.getString(
                                 context.contentResolver,
                                 QSTileIconShapes.SETTING_KEY,
@@ -217,8 +217,7 @@ fun AxLargeTileContent(
             AxQsTileIconChip(
                 colors = colors,
                 modifier =
-                    Modifier.fillMaxHeight()
-                        .widthIn(min = 48.dp * scale)
+                    Modifier.size(CommonTileDefaults.ToggleTargetSize * scale)
                         .thenIf(isDualTarget) {
                             Modifier.borderOnFocus(color = focusBorderColor, iconShape.topEnd)
                                 .combinedClickable(
