@@ -136,12 +136,7 @@ fun AxQsTileIconChip(
     val iconShape = rememberAxQsTileIconShape()
     val chipColor by
         animateColorAsState(
-            targetValue =
-                if (colors.iconBackground == Color.Transparent) {
-                    colors.icon.copy(alpha = ICON_CHIP_ALPHA)
-                } else {
-                    colors.iconBackground
-                },
+            targetValue = colors.iconBackground,
             label = "AxQSTileIconChipBackground",
         )
     Box(
@@ -319,27 +314,25 @@ private fun AxLargeTileIcon(
 ) {
     val longPressLabel = longPressLabelSettings().takeIf { onLongClick != null }
     val focusBorderColor = MaterialTheme.colorScheme.secondary
+    val isDualTarget = toggleClick != null
     val chipColor by
         animateColorAsState(
-            targetValue =
-                if (colors.iconBackground == Color.Transparent) {
-                    colors.icon.copy(alpha = ICON_CHIP_ALPHA)
-                } else {
-                    colors.iconBackground
-                },
+            targetValue = colors.iconBackground,
             label = "AxLargeTileIconBackground",
         )
     Box(
         modifier =
-            modifier.background(chipColor, iconShape).thenIf(toggleClick != null) {
-                Modifier.borderOnFocus(color = focusBorderColor, CircleShape.topEnd)
-                    .combinedClickable(
-                        onClick = toggleClick!!,
-                        onLongClick = onLongClick,
-                        onLongClickLabel = longPressLabel,
-                        hapticFeedbackEnabled = !Flags.msdlFeedback(),
-                    )
-            },
+            modifier
+                .background(chipColor, iconShape)
+                .thenIf(isDualTarget) {
+                    Modifier.borderOnFocus(color = focusBorderColor, CircleShape.topEnd)
+                        .combinedClickable(
+                            onClick = toggleClick!!,
+                            onLongClick = onLongClick,
+                            onLongClickLabel = longPressLabel,
+                            hapticFeedbackEnabled = !Flags.msdlFeedback(),
+                        )
+                },
         contentAlignment = Alignment.Center,
     ) {
         SmallTileContent(
@@ -349,5 +342,3 @@ private fun AxLargeTileIcon(
         )
     }
 }
-
-private const val ICON_CHIP_ALPHA = 0.12f

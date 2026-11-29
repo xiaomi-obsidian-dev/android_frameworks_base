@@ -430,9 +430,20 @@ object AxTileColorsDefaults {
     fun activeTileColors(): TileColors =
         TileColors(
             background = MaterialTheme.colorScheme.primary,
-            iconBackground = Color.Transparent,
+            iconBackground = MaterialTheme.colorScheme.onPrimary.copy(alpha = ICON_CHIP_ALPHA),
             label = MaterialTheme.colorScheme.onPrimary,
             secondaryLabel = MaterialTheme.colorScheme.onPrimary,
+            icon = MaterialTheme.colorScheme.onPrimary,
+        )
+
+    @Composable
+    @ReadOnlyComposable
+    fun activeDualTargetTileColors(): TileColors =
+        TileColors(
+            background = backgroundTileColors(),
+            iconBackground = MaterialTheme.colorScheme.primary,
+            label = MaterialTheme.colorScheme.onSurface,
+            secondaryLabel = MaterialTheme.colorScheme.onSurface,
             icon = MaterialTheme.colorScheme.onPrimary,
         )
 
@@ -441,7 +452,18 @@ object AxTileColorsDefaults {
     fun inactiveTileColors(): TileColors =
         TileColors(
             background = backgroundTileColors(),
-            iconBackground = Color.Transparent,
+            iconBackground = MaterialTheme.colorScheme.onSurface.copy(alpha = ICON_CHIP_ALPHA),
+            label = MaterialTheme.colorScheme.onSurface,
+            secondaryLabel = MaterialTheme.colorScheme.onSurface,
+            icon = MaterialTheme.colorScheme.onSurface,
+        )
+
+    @Composable
+    @ReadOnlyComposable
+    fun inactiveDualTargetTileColors(): TileColors =
+        TileColors(
+            background = backgroundTileColors(),
+            iconBackground = LocalAndroidColorScheme.current.surfaceEffect2,
             label = MaterialTheme.colorScheme.onSurface,
             secondaryLabel = MaterialTheme.colorScheme.onSurface,
             icon = MaterialTheme.colorScheme.onSurface,
@@ -479,8 +501,20 @@ object AxTileColorsDefaults {
     @ReadOnlyComposable
     fun getColorForState(uiState: TileUiState, iconOnly: Boolean): TileColors {
         return when (uiState.visualState) {
-            STATE_ACTIVE -> activeTileColors()
-            STATE_INACTIVE -> inactiveTileColors()
+            STATE_ACTIVE -> {
+                if (uiState.handlesToggleClick && !iconOnly) {
+                    activeDualTargetTileColors()
+                } else {
+                    activeTileColors()
+                }
+            }
+            STATE_INACTIVE -> {
+                if (uiState.handlesToggleClick && !iconOnly) {
+                    inactiveDualTargetTileColors()
+                } else {
+                    inactiveTileColors()
+                }
+            }
             else -> unavailableTileColors()
         }
     }
@@ -531,6 +565,8 @@ object AxTileColorsDefaults {
         }
     }
 }
+
+private const val ICON_CHIP_ALPHA = 0.12f
 
 @Composable
 @ReadOnlyComposable
